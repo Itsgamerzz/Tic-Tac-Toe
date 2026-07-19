@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe AI</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#111827;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.container{text-align:center;}
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:10px;
+    margin:20px auto;
+}
+.cell{
+    width:100px;
+    height:100px;
+    background:#1f2937;
+    border-radius:12px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:55px;
+    cursor:pointer;
+    transition:.2s;
+}
+.cell:hover{background:#374151;}
+button{
+    padding:10px 25px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+button:hover{
+    background:#1d4ed8;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🤖 Tic Tac Toe AI</h1>
+<h2 id="status">Your Turn (X)</h2>
+
+<div class="board" id="board"></div>
+
+<button onclick="restart()">Restart</button>
+</div>
+
+<script>
+
+const board=document.getElementById("board");
+const status=document.getElementById("status");
+
+let cells=["","","","","","","","",""];
+let gameOver=false;
+
+const HUMAN="X";
+const AI="O";
+
+for(let i=0;i<9;i++){
+    let cell=document.createElement("div");
+    cell.className="cell";
+    cell.dataset.i=i;
+    cell.onclick=humanMove;
+    board.appendChild(cell);
+}
+
+function humanMove(){
+
+if(gameOver)return;
+
+let i=this.dataset.i;
+
+if(cells[i]!="")return;
+
+cells[i]=HUMAN;
+this.textContent=HUMAN;
+
+if(check(HUMAN)){
+status.textContent="🎉 You Win!";
+gameOver=true;
+return;
+}
+
+if(full()){
+status.textContent="🤝 Draw!";
+gameOver=true;
+return;
+}
+
+status.textContent="AI Thinking...";
+
+setTimeout(aiMove,300);
+
+}
+
+function aiMove(){
+
+let empty=[];
+
+for(let i=0;i<9;i++)
+if(cells[i]=="") empty.push(i);
+
+// Try to win
+for(let i of empty){
+cells[i]=AI;
+if(check(AI,false)){
+cells[i]="";
+placeAI(i);
+return;
+}
+cells[i]="";
+}
+
+// Block player
+for(let i of empty){
+cells[i]=HUMAN;
+if(check(HUMAN,false)){
+cells[i]="";
+placeAI(i);
+return;
+}
+cells[i]="";
+}
+
+// Center
+if(cells[4]==""){
+placeAI(4);
+return;
+}
+
+// Random move
+let move=empty[Math.floor(Math.random()*empty.length)];
+placeAI(move);
+
+}
+
+function placeAI(i){
+
+cells[i]=AI;
+document.querySelectorAll(".cell")[i].textContent=AI;
+
+if(check(AI)){
+status.textContent="💻 AI Wins!";
+gameOver=true;
+return;
+}
+
+if(full()){
+status.textContent="🤝 Draw!";
+gameOver=true;
+return;
+}
+
+status.textContent="Your Turn (X)";
+
+}
+
+function full(){
+return cells.every(c=>c!="");
+}
+
+function check(player,paint=true){
+
+const wins=[
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[0,3,6],
+[1,4,7],
+[2,5,8],
+[0,4,8],
+[2,4,6]
+];
+
+for(let w of wins){
+
+let[a,b,c]=w;
+
+if(
+cells[a]==player &&
+cells[b]==player &&
+cells[c]==player
+){
+
+if(paint){
+let list=document.querySelectorAll(".cell");
+list[a].style.background="#16a34a";
+list[b].style.background="#16a34a";
+list[c].style.background="#16a34a";
+}
+
+return true;
+
+}
+
+}
+
+return false;
+
+}
+
+function restart(){
+
+cells=["","","","","","","","",""];
+gameOver=false;
+
+document.querySelectorAll(".cell").forEach(c=>{
+c.textContent="";
+c.style.background="#1f2937";
+});
+
+status.textContent="Your Turn (X)";
+
+}
+
+</script>
+
+</body>
+</html>
